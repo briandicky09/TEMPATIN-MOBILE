@@ -29,8 +29,9 @@ abstract final class AppValidators {
   static String? phone(String? value) {
     final trimmed = value?.trim() ?? '';
     if (trimmed.isEmpty) return 'Nomor handphone wajib diisi.';
-    if (trimmed.length < 9 ||
-        trimmed.length > 30 ||
+    final digitCount = RegExp(r'\d').allMatches(trimmed).length;
+    if (trimmed.length > 30 ||
+        digitCount < 9 ||
         !_phoneRegex.hasMatch(trimmed)) {
       return 'Format nomor handphone tidak valid.';
     }
