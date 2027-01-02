@@ -21,12 +21,23 @@ class AuthInterceptor extends Interceptor {
     handler.next(options);
   }
 
+  static const _publicAuthPaths = <String>{
+    '/auth/login',
+    '/auth/register',
+    '/auth/forgot-password',
+    '/auth/reset-password',
+  };
+
   @override
   Future<void> onError(
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
-    if (err.response?.statusCode == 401) {
+    final path = err.requestOptions.path;
+    final isPublicAuthCall = _publicAuthPaths.any((p) => path.endsWith(p));
+    final hadAuthHeader = err.requestOptions.headers['Authorization'] != null;
+
+    if (err.response?.statusCode == 401 && !isPublicAuthCall && hadAuthHeader) {
       await storage.clearToken();
       onUnauthorized();
     }

@@ -23,4 +23,19 @@ abstract final class AppEnv {
 
   static bool get isDev => envName == 'dev';
   static bool get isProd => envName == 'prod';
+
+  /// Validates that [url] is a well-formed API base URL and forbids cleartext
+  /// HTTP outside loopback addresses in production builds.
+  static bool isAllowedBaseUrl(String url, {required bool isProd}) {
+    final trimmed = url.trim();
+    if (trimmed.isEmpty) return false;
+    final uri = Uri.tryParse(trimmed);
+    if (uri == null || !uri.hasScheme || uri.host.isEmpty) return false;
+    if (uri.scheme == 'https') return true;
+    if (uri.scheme == 'http' && !isProd) {
+      const loopbackHosts = {'127.0.0.1', 'localhost', '10.0.2.2'};
+      return loopbackHosts.contains(uri.host.toLowerCase());
+    }
+    return false;
+  }
 }
